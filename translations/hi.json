@@ -1,0 +1,148 @@
+
+{
+  "page_title": "आत्मविश्वास के साथ खेती करें",
+
+  "hero_eyebrow": "स्मार्ट खेती की शुरुआत यहाँ से",
+  "hero_heading_1": "स्वस्थ फसलें।",
+  "hero_heading_2": "बेहतर पैदावार।",
+  "hero_description": "AI की मदद से फसलों की पत्तियों के रोगों की पहचान करें और बेहतर खेती के लिए आसान मार्गदर्शन प्राप्त करें।",
+  "start_detecting": "रोग की पहचान शुरू करें",
+  "explore_how": "जानें यह कैसे काम करता है",
+  "hero_proof": "स्मार्ट फसल देखभाल के लिए बनाया गया",
+  "crop_image_alt": "कृषि फसलें",
+  "crop_insights": "फसल स्वास्थ्य जानकारी",
+  "crop_steps": "पहचानें · समझें · बचाव करें",
+
+  "stat_ai": "AI आधारित",
+  "stat_leaf": "पत्ती की छवि का विश्लेषण",
+  "stat_actionable": "उपयोगी सुझाव",
+  "stat_guidance": "किसानों के लिए मार्गदर्शन",
+  "stat_device": "कोई भी डिवाइस",
+  "stat_responsive": "सभी डिवाइस के अनुकूल",
+  "stat_records": "आपके रिकॉर्ड",
+  "stat_history": "पहले किए गए स्कैन का इतिहास",
+
+  "features_eyebrow": "CROPCARE क्या कर सकता है",
+  "features_heading_1": "फसल की देखभाल के लिए",
+  "features_heading_2": "आपको चाहिए सब कुछ।",
+  "features_description": "पत्ती की एक साधारण तस्वीर से लेकर उपयोगी सुझावों तक।",
+
+  "feature_detection_title": "AI रोग पहचान",
+  "feature_detection_description": "फसल की पत्ती की तस्वीर अपलोड करें और AI मॉडल से संभावित रोग की पहचान करवाएं।",
+
+  "feature_advisory_title": "किसान मार्गदर्शन",
+  "feature_advisory_description": "रोग के सामान्य लक्षणों को समझें और रोकथाम एवं प्रबंधन के सुझाव प्राप्त करें।",
+
+  "feature_history_title": "रोग पहचान का इतिहास",
+  "feature_history_description": "अपने CropCare अकाउंट में पहले किए गए सभी स्कैन के परिणाम सुरक्षित रखें।",
+
+  "how_eyebrow": "सरल तरीके से बनाया गया",
+  "how_heading_1": "बेहतर देखभाल के लिए",
+  "how_heading_2": "केवल तीन आसान चरण।",
+  "how_description": "CropCare फसलों की समस्याओं की पहचान करने की पहली प्रक्रिया को आसान और सुलभ बनाता है।",
+  "create_account": "अपना निःशुल्क अकाउंट बनाएं",
+
+  "step1_title": "फोटो लें या अपलोड करें",
+  "step1_description": "प्रभावित पत्ती की साफ तस्वीर लें या अपने डिवाइस से तस्वीर चुनें।",
+
+  "step2_title": "AI से रोग की पहचान करें",
+  "step2_description": "प्रशिक्षित CNN मॉडल तस्वीर का विश्लेषण करता है और संभावित रोग बताता है।",
+
+  "step3_title": "सलाह और सुझाव देखें",
+  "step3_description": "सामान्य मार्गदर्शन देखें और अपनी फसल की जांच का रिकॉर्ड सुरक्षित रखें।",
+
+  "bottom_eyebrow": "आइए बेहतर खेती करें",
+  "bottom_heading_1": "आपकी अगली अच्छी फसल की शुरुआत",
+  "bottom_heading_2": "एक स्वस्थ पत्ती से होती है।",
+  "bottom_button": "आज ही शुरुआत करें",
+
+  "welcome_cropcare": "CROPCARE में आपका स्वागत है",
+  "auth_heading_1": "ज्ञान बढ़ाएं।",
+  "auth_heading_2": "हर पत्ती की रक्षा करें।",
+  "auth_description": "फसल के स्वास्थ्य को समझने के लिए आपका डिजिटल साथी।",
+
+  "join_community": "हमारे समुदाय से जुड़ें",
+  "welcome_back": "आपका फिर से स्वागत है",
+  "create_account_heading": "अपना अकाउंट बनाएं",
+  "sign_in_heading": "CropCare में लॉगिन करें",
+
+  "register_description": "अपनी फसल की देखभाल की यात्रा शुरू करें।",
+  "login_description": "अपनी फसलों की देखभाल जारी रखें।",
+
+  "full_name": "पूरा नाम",
+  "your_name": "अपना नाम लिखें",
+  "email_address": "ईमेल पता",
+  "email_placeholder": "you@example.com",
+  "password": "पासवर्ड",
+  "password_placeholder": "कम से कम 8 अक्षर",
+
+  "already_registered": "क्या आपका पहले से अकाउंट है?",
+  "new_to_cropcare": "CropCare पर नए हैं?",
+
+  "login": "लॉगिन",
+  "register": "रजिस्टर करें",
+  "logout": "लॉगआउट",
+
+  "home": "होम",
+  "dashboard": "डैशबोर्ड",
+  "farmer_dashboard": "किसान डैशबोर्ड",
+  "admin_dashboard": "एडमिन डैशबोर्ड",
+  "admin_login": "एडमिन लॉगिन",
+
+  "detect_disease": "रोग की पहचान करें",
+  "upload_image": "तस्वीर अपलोड करें",
+  "choose_image": "तस्वीर चुनें",
+  "predict_disease": "रोग की पहचान करें",
+  "detection_result": "पहचान का परिणाम",
+
+  "history": "इतिहास",
+  "detection_history": "रोग पहचान का इतिहास",
+  "advisory": "किसान सलाह",
+  "crop_advisory": "फसल संबंधी सलाह",
+
+  "total_farmers": "कुल किसान",
+  "total_detections": "कुल रोग पहचान",
+  "recent_activity": "हाल की गतिविधियां",
+  "manage_farmers": "किसानों का प्रबंधन",
+
+  "welcome": "स्वागत है",
+  "profile": "प्रोफाइल",
+  "settings": "सेटिंग्स",
+  "language": "भाषा",
+  "english": "अंग्रेज़ी",
+  "hindi": "हिंदी",
+
+  "submit": "सबमिट करें",
+  "save": "सेव करें",
+  "cancel": "रद्द करें",
+  "delete": "डिलीट करें",
+  "edit": "एडिट करें",
+  "search": "खोजें",
+  "back": "वापस जाएं",
+  "next": "आगे बढ़ें",
+  "previous": "पिछला",
+
+  "success": "सफलतापूर्वक पूरा हुआ",
+  "error": "कुछ समस्या हुई",
+  "no_records": "कोई रिकॉर्ड उपलब्ध नहीं है",
+  "loading": "लोड हो रहा है"
+
+
+,
+"farmers": "किसान",
+"admin_welcome": "CropCare AI प्रशासन पैनल में आपका स्वागत है।",
+"active_farmers": "सक्रिय किसान",
+"total_scans": "कुल स्कैन",
+"healthy_results": "स्वस्थ परिणाम",
+"disease_results": "रोग के परिणाम",
+"recent_scans": "हाल के फसल स्कैन",
+"farmer": "किसान",
+"image": "तस्वीर",
+"prediction": "अनुमान",
+"confidence": "विश्वसनीयता",
+"date": "तारीख",
+"unknown_farmer": "अज्ञात किसान",
+"not_available": "उपलब्ध नहीं है",
+"no_scans": "अभी तक कोई फसल स्कैन उपलब्ध नहीं है।"
+
+}

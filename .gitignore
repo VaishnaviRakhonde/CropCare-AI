@@ -1,0 +1,26 @@
+# Environment and secrets
+.env
+.env.*
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
+
+# Local database
+cropcare.db
+
+# User uploaded files
+uploads/
+
+# Virtual environment
+venv/
+.venv/
+
+# IDE files
+.vscode/
+
+# Training dataset
+dataset/

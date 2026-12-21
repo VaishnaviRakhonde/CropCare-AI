@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="{{ current_language|default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123d2b">
+
+    <title>{% block title %}CropCare AI{% endblock %}</title>
+
+    <!-- English and Hindi Font Support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        /* Language font support */
+        body {
+            font-family: "Noto Sans", "Noto Sans Devanagari", Arial, sans-serif;
+        }
+
+        html[lang="hi"] body {
+            font-family: "Noto Sans Devanagari", Arial, sans-serif;
+        }
+
+        /* Language Switcher */
+        .language-switcher {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 8px 13px;
+            border: 1px solid #d8e5dc;
+            border-radius: 25px;
+            background: #ffffff;
+            white-space: nowrap;
+            margin-left: 8px;
+        }
+
+        .language-switcher a {
+            text-decoration: none;
+            color: #24543a;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .language-switcher a.active {
+            color: #16834a;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .language-switcher a:hover {
+            color: #16834a;
+        }
+
+        .language-switcher span {
+            color: #999999;
+        }
+
+        /* Flash messages */
+        .flash-wrap {
+            width: min(90%, 1100px);
+            margin: 15px auto;
+        }
+
+        .flash {
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .flash.success {
+            background: #e7f7ed;
+            color: #176b37;
+            border: 1px solid #bce5c9;
+        }
+
+        .flash.error,
+        .flash.danger {
+            background: #fdecec;
+            color: #a32121;
+            border: 1px solid #f5c4c4;
+        }
+
+        .flash.warning {
+            background: #fff7df;
+            color: #805b00;
+            border: 1px solid #f0dfa2;
+        }
+
+        .flash.info {
+            background: #eaf3ff;
+            color: #20558b;
+            border: 1px solid #c5dcf7;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+
+            .language-switcher {
+                justify-content: center;
+                width: fit-content;
+                margin: 12px auto;
+            }
+
+        }
+
+    </style>
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="topbar">
+
+    <!-- Website Logo -->
+    <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-icon">✿</span>
+        CropCare
+        <span class="brand-ai">AI</span>
+    </a>
+
+    <!-- Mobile Menu Button -->
+    <button class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="{{ t.get('toggle_menu', 'Toggle menu') }}"
+            aria-expanded="false"
+            aria-controls="nav">
+        ☰
+    </button>
+
+    <!-- NAVIGATION -->
+    <nav id="nav">
+
+        {% if session.get('user_id') %}
+
+            {% if session.get('role') == 'admin' %}
+
+                <!-- Admin Navigation -->
+
+                <a href="{{ url_for('admin_dashboard') }}">
+                    {{ t.get('admin_dashboard', 'Admin Dashboard') }}
+                </a>
+
+                <a href="{{ url_for('admin_farmers') }}">
+                    {{ t.get('manage_farmers', 'Manage Farmers') }}
+                </a>
+
+                <a class="nav-cta"
+                   href="{{ url_for('admin_logout') }}">
+                    {{ t.get('logout', 'Logout') }}
+                </a>
+
+            {% else %}
+
+                <!-- Farmer Navigation -->
+
+                <a href="{{ url_for('dashboard') }}">
+                    {{ t.get('dashboard', 'Dashboard') }}
+                </a>
+
+                <a href="{{ url_for('detect') }}">
+                    {{ t.get('disease_detection', 'Disease Detection') }}
+                </a>
+
+                <a href="{{ url_for('history') }}">
+                    {{ t.get('history', 'History') }}
+                </a>
+
+                <a class="nav-cta"
+                   href="{{ url_for('logout') }}">
+                    {{ t.get('logout', 'Logout') }}
+                </a>
+
+            {% endif %}
+
+        {% else %}
+
+            <!-- Public Navigation -->
+
+            <a href="{{ url_for('home') }}#features">
+                {{ t.get('features', 'Features') }}
+            </a>
+
+            <a href="{{ url_for('login') }}">
+                {{ t.get('login', 'Login') }}
+            </a>
+
+            <a class="nav-cta"
+               href="{{ url_for('register') }}">
+                {{ t.get('get_started', 'Get Started') }}
+            </a>
+
+            <a href="{{ url_for('admin_login') }}">
+                {{ t.get('admin', 'Admin') }}
+            </a>
+
+        {% endif %}
+
+        <!-- LANGUAGE SELECTOR -->
+
+        <div class="language-switcher" aria-label="Select language">
+
+            <span aria-hidden="true">🌐</span>
+
+            <a href="{{ url_for('set_language', language='en') }}"
+               class="{% if current_language == 'en' %}active{% endif %}"
+               {% if current_language == 'en' %}aria-current="true"{% endif %}>
+                English
+            </a>
+
+            <span aria-hidden="true">|</span>
+
+            <a href="{{ url_for('set_language', language='hi') }}"
+               class="{% if current_language == 'hi' %}active{% endif %}"
+               {% if current_language == 'hi' %}aria-current="true"{% endif %}>
+                हिंदी
+            </a>
+
+        </div>
+
+    </nav>
+
+</header>
+
+
+<!-- MAIN CONTENT -->
+<main>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            <div class="flash-wrap" role="status">
+
+                {% for category, message in messages %}
+
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    {% endwith %}
+
+    <!-- Individual Page Content -->
+    {% block content %}{% endblock %}
+
+</main>
+
+
+<!-- FOOTER -->
+<footer>
+
+    <span>✿ CropCare AI</span>
+
+    <span>
+        {{ t.get(
+            'footer_tagline',
+            'Smarter crop care, healthier harvests.'
+        ) }}
+    </span>
+
+    <span>
+        {{ t.get(
+            'footer_disclaimer',
+            'AI predictions are decision support, not a substitute for expert diagnosis.'
+        ) }}
+    </span>
+
+</footer>
+
+
+<!-- JavaScript Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Main JavaScript -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+<!-- Additional Page JavaScript -->
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,990 @@
+
+{% extends "base.html" %}
+
+{% block title %}CropCare AI | Analytics Report{% endblock %}
+
+{% block content %}
+
+{% set lang = session.get('language', 'en') %}
+{% set admin_view = is_admin|default(false) %}
+{% set data = data|default({}) %}
+
+{# ANALYTICS DATA #}
+{% set total_scans = data.get('total_scans', 0)|int %}
+{% set healthy_scans = data.get('healthy_scans', 0)|int %}
+{% set diseased_scans = data.get('diseased_scans', 0)|int %}
+{% set avg_confidence = data.get('average_confidence', 0)|float %}
+
+{% set disease_labels = data.get('disease_labels', []) %}
+{% set disease_values = data.get('disease_values', []) %}
+{% set monthly_labels = data.get('monthly_labels', []) %}
+{% set monthly_values = data.get('monthly_values', []) %}
+{% set daily_labels = data.get('daily_labels', []) %}
+{% set daily_values = data.get('daily_values', []) %}
+{% set crop_labels = data.get('crop_labels', []) %}
+{% set crop_values = data.get('crop_values', []) %}
+{% set top_farmers = data.get('top_farmers', []) %}
+{% set recent = data.get('recent_scans', []) %}
+
+<style>
+.analytics-page {
+    background: #f1f4f7;
+    min-height: 100vh;
+    padding: 35px 15px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #273444;
+}
+
+.report-container {
+    width: 100%;
+    max-width: 1160px;
+    margin: auto;
+    padding: 38px 42px;
+    background: #fff;
+    border-left: 4px solid #176b45;
+    border-right: 4px solid #176b45;
+    border-top: 1px solid #dce3e8;
+    border-bottom: 1px solid #dce3e8;
+    box-shadow: 0 5px 24px rgba(20,35,50,.07);
+}
+
+.report-header {
+    text-align: center;
+    padding-bottom: 25px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #dfe6eb;
+}
+
+.report-logo {
+    color: #176b45;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+}
+
+.report-title {
+    color: #183b56;
+    font-size: 30px;
+    font-weight: 750;
+    margin: 12px 0 8px;
+}
+
+.report-subtitle {
+    color: #73808c;
+    font-size: 14px;
+}
+
+.report-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.report-btn {
+    padding: 10px 18px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.report-section {
+    margin-top: 32px;
+}
+
+.section-title {
+    color: #183b56;
+    font-size: 17px;
+    font-weight: 750;
+    padding-bottom: 12px;
+    margin-bottom: 19px;
+    border-bottom: 1px solid #dfe6eb;
+}
+
+.section-title i {
+    color: #176b45;
+    margin-right: 9px;
+}
+
+.summary-card {
+    background: #fff;
+    border: 1px solid #e1e7ec;
+    border-left: 4px solid #176b45;
+    border-radius: 7px;
+    padding: 21px;
+    min-height: 125px;
+    box-shadow: 0 2px 9px rgba(30,50,70,.04);
+    transition: .2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+}
+
+.summary-card p {
+    color: #687785;
+    font-size: 13px;
+    font-weight: 650;
+    margin: 0;
+}
+
+.summary-card h3 {
+    color: #183b56;
+    font-size: 29px;
+    font-weight: 750;
+    margin: 15px 0 0;
+}
+
+.summary-card i {
+    color: #176b45;
+    font-size: 21px;
+}
+
+.card-total { border-left-color: #2876b9; }
+.card-total i { color: #2876b9; }
+
+.card-healthy { border-left-color: #21965a; }
+.card-healthy i { color: #21965a; }
+
+.card-diseased { border-left-color: #d9534f; }
+.card-diseased i { color: #d9534f; }
+
+.card-confidence { border-left-color: #d69a26; }
+.card-confidence i { color: #d69a26; }
+
+.chart-panel {
+    height: 100%;
+    padding: 23px;
+    background: #fff;
+    border: 1px solid #e0e6eb;
+    border-radius: 7px;
+}
+
+.chart-title {
+    color: #28465d;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.chart-area {
+    position: relative;
+    width: 100%;
+    height: 275px;
+}
+
+.chart-area-wide {
+    height: 320px;
+}
+
+.table-responsive {
+    border: 1px solid #dfe6eb;
+    border-radius: 6px;
+    overflow-x: auto;
+    background: #fff;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+    background: #fff;
+}
+
+.report-table thead th {
+    background: #edf3f6;
+    color: #24445b;
+    padding: 14px 16px;
+    font-size: 12px;
+    font-weight: 750;
+    text-align: left;
+    border-bottom: 1px solid #d9e2e8;
+    white-space: nowrap;
+}
+
+.report-table tbody td {
+    color: #455563;
+    padding: 13px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid #e9eef2;
+    vertical-align: middle;
+}
+
+.report-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.report-table tbody tr:nth-child(even) {
+    background: #fafcfd;
+}
+
+.empty-message {
+    text-align: center !important;
+    color: #84919b !important;
+    padding: 24px !important;
+}
+
+.confidence-tag {
+    display: inline-block;
+    background: #e9f5ed;
+    color: #176b45;
+    border: 1px solid #d3eadd;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.report-footer {
+    text-align: center;
+    color: #74818c;
+    font-size: 12px;
+    line-height: 1.8;
+    border-top: 1px solid #dfe6eb;
+    margin-top: 38px;
+    padding-top: 20px;
+}
+
+.report-footer strong {
+    color: #176b45;
+}
+
+@media (max-width: 768px) {
+    .analytics-page {
+        padding: 12px 7px;
+    }
+
+    .report-container {
+        padding: 23px 15px;
+        border-left-width: 3px;
+        border-right-width: 3px;
+    }
+
+    .report-title {
+        font-size: 23px;
+    }
+
+    .report-actions {
+        justify-content: center;
+    }
+
+    .report-btn {
+        flex: 1;
+        text-align: center;
+    }
+
+    .summary-card {
+        min-height: 110px;
+        padding: 17px;
+    }
+
+    .summary-card h3 {
+        font-size: 25px;
+    }
+
+    .chart-panel {
+        padding: 15px;
+    }
+
+    .chart-area {
+        height: 245px;
+    }
+
+    .chart-area-wide {
+        height: 270px;
+    }
+}
+
+@media print {
+    .analytics-page {
+        background: #fff;
+        padding: 0;
+    }
+
+    .report-container {
+        max-width: 100%;
+        border: none;
+        box-shadow: none;
+        padding: 15px;
+    }
+
+    .report-actions {
+        display: none;
+    }
+
+    .chart-panel,
+    .summary-card,
+    .table-responsive {
+        break-inside: avoid;
+    }
+}
+</style>
+
+<div class="analytics-page">
+<div class="report-container">
+
+    <!-- HEADER -->
+    <div class="report-header">
+        <div class="report-logo">
+            <i class="fas fa-seedling"></i> CROPCARE AI
+        </div>
+
+        <h2 class="report-title">
+            {% if lang == 'hi' %}
+                फसल विश्लेषण रिपोर्ट
+            {% else %}
+                Crop Analytics Report
+            {% endif %}
+        </h2>
+
+        <p class="report-subtitle mb-0">
+            {% if lang == 'hi' %}
+                फसल रोग पहचान, स्वास्थ्य और विश्लेषण रिपोर्ट
+            {% else %}
+                Crop Disease Detection, Health and Analysis Report
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="report-actions">
+
+        {% if admin_view %}
+            <a href="{{ url_for('admin_download_analytics') }}"
+               class="btn btn-danger report-btn">
+                <i class="fas fa-file-pdf me-1"></i>
+                {% if lang == 'hi' %}एडमिन PDF रिपोर्ट डाउनलोड करें
+                {% else %}Download Admin PDF Report{% endif %}
+            </a>
+
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="btn btn-outline-success report-btn">
+                <i class="fas fa-arrow-left me-1"></i>
+                {% if lang == 'hi' %}एडमिन डैशबोर्ड पर वापस जाएं
+                {% else %}Back to Admin Dashboard{% endif %}
+            </a>
+        {% else %}
+            <a href="{{ url_for('download_analytics') }}"
+               class="btn btn-success report-btn">
+                <i class="fas fa-file-pdf me-1"></i>
+                {% if lang == 'hi' %}PDF डाउनलोड करें
+                {% else %}Download PDF Report{% endif %}
+            </a>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="btn btn-outline-success report-btn">
+                <i class="fas fa-arrow-left me-1"></i>
+                {% if lang == 'hi' %}किसान डैशबोर्ड पर वापस जाएं
+                {% else %}Back to Farmer Dashboard{% endif %}
+            </a>
+        {% endif %}
+
+    </div>
+
+    <!-- ANALYTICS OVERVIEW -->
+    <div class="report-section">
+        <h5 class="section-title">
+            <i class="fas fa-chart-line"></i>
+            {% if lang == 'hi' %}मुख्य आंकड़े{% else %}Analytics Overview{% endif %}
+        </h5>
+
+        <div class="row g-3">
+
+            <div class="col-xl-3 col-sm-6">
+                <div class="summary-card card-total">
+                    <div class="d-flex justify-content-between">
+                        <p>{% if lang == 'hi' %}कुल स्कैन{% else %}Total Scans{% endif %}</p>
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h3>{{ total_scans }}</h3>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-sm-6">
+                <div class="summary-card card-healthy">
+                    <div class="d-flex justify-content-between">
+                        <p>{% if lang == 'hi' %}स्वस्थ फसलें{% else %}Healthy Scans{% endif %}</p>
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h3>{{ healthy_scans }}</h3>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-sm-6">
+                <div class="summary-card card-diseased">
+                    <div class="d-flex justify-content-between">
+                        <p>{% if lang == 'hi' %}रोगग्रस्त फसलें{% else %}Diseased Scans{% endif %}</p>
+                        <i class="fas fa-bug"></i>
+                    </div>
+                    <h3>{{ diseased_scans }}</h3>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-sm-6">
+                <div class="summary-card card-confidence">
+                    <div class="d-flex justify-content-between">
+                        <p>{% if lang == 'hi' %}औसत विश्वास स्तर{% else %}Average Confidence{% endif %}</p>
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3>{{ avg_confidence|round(1) }}%</h3>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- HEALTH AND DISEASE CHARTS -->
+    <div class="report-section">
+        <h5 class="section-title">
+            <i class="fas fa-chart-pie"></i>
+            {% if lang == 'hi' %}फसल स्वास्थ्य विश्लेषण{% else %}Crop Health Analysis{% endif %}
+        </h5>
+
+        <div class="row g-4">
+
+            <div class="col-lg-6">
+                <div class="chart-panel">
+                    <div class="chart-title">
+                        {% if lang == 'hi' %}स्वस्थ बनाम रोगग्रस्त फसलें
+                        {% else %}Healthy vs Diseased Crops{% endif %}
+                    </div>
+                    <div class="chart-area">
+                        <canvas id="healthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="chart-panel">
+                    <div class="chart-title">
+                        {% if lang == 'hi' %}रोग के अनुसार वितरण
+                        {% else %}Disease Distribution{% endif %}
+                    </div>
+                    <div class="chart-area">
+                        <canvas id="diseaseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- DAILY TREND CHART -->
+    <div class="report-section">
+        <h5 class="section-title">
+            <i class="fas fa-calendar-day"></i>
+            {% if lang == 'hi' %}दैनिक स्कैन गतिविधि{% else %}Daily Scan Activity{% endif %}
+        </h5>
+
+        <div class="chart-panel">
+            <div class="chart-title">
+                {% if lang == 'hi' %}दिन के अनुसार स्कैन की संख्या
+                {% else %}Number of Scans by Day{% endif %}
+            </div>
+
+            <div class="chart-area chart-area-wide">
+                <canvas id="dailyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- MONTHLY CHART -->
+    <div class="report-section">
+        <h5 class="section-title">
+            <i class="fas fa-chart-bar"></i>
+            {% if lang == 'hi' %}मासिक विश्लेषण रिपोर्ट{% else %}Monthly Analysis Report{% endif %}
+        </h5>
+
+        <div class="chart-panel">
+            <div class="chart-title">
+                {% if lang == 'hi' %}महीने के अनुसार स्कैन{% else %}Scans by Month{% endif %}
+            </div>
+
+            <div class="chart-area chart-area-wide">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- CROP-WISE CHART -->
+    <div class="report-section">
+        <h5 class="section-title">
+            <i class="fas fa-seedling"></i>
+            {% if lang == 'hi' %}फसल के अनुसार विश्लेषण{% else %}Crop-wise Analysis{% endif %}
+        </h5>
+
+        <div class="chart-panel">
+            <div class="chart-title">
+                {% if lang == 'hi' %}फसल के अनुसार कुल स्कैन
+                {% else %}Total Scans by Crop{% endif %}
+            </div>
+
+            <div class="chart-area chart-area-wide">
+                <canvas id="cropChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- DISEASE TABLE -->
+    <div class="report-section">
+        <h5 class="section-title">
+            <i class="fas fa-virus"></i>
+            {% if lang == 'hi' %}रोग विश्लेषण रिपोर्ट{% else %}Disease Analysis Report{% endif %}
+        </h5>
+
+        <div class="table-responsive">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>{% if lang == 'hi' %}रोग का नाम{% else %}Disease Name{% endif %}</th>
+                        <th>{% if lang == 'hi' %}स्कैन की संख्या{% else %}Number of Scans{% endif %}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for i in range(disease_labels|length) %}
+                    <tr>
+                        <td>{{ disease_labels[i]|replace('___', ' - ')|replace('_', ' ') }}</td>
+                        <td>{{ disease_values[i] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" class="empty-message">
+                            {% if lang == 'hi' %}कोई रोग रिपोर्ट उपलब्ध नहीं है
+                            {% else %}No disease report available{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- CROP-WISE TABLE -->
+    <div class="report-section">
+        <h5 class="section-title">
+            <i class="fas fa-leaf"></i>
+            {% if lang == 'hi' %}फसल-वार स्कैन रिपोर्ट{% else %}Crop-wise Scan Report{% endif %}
+        </h5>
+
+        <div class="table-responsive">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>{% if lang == 'hi' %}फसल का नाम{% else %}Crop Name{% endif %}</th>
+                        <th>{% if lang == 'hi' %}कुल स्कैन{% else %}Total Scans{% endif %}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for i in range(crop_labels|length) %}
+                    <tr>
+                        <td>{{ crop_labels[i]|replace('_', ' ')|title }}</td>
+                        <td>{{ crop_values[i] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" class="empty-message">
+                            {% if lang == 'hi' %}फसल-वार डेटा उपलब्ध नहीं है
+                            {% else %}No crop-wise data available{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MONTHLY TABLE -->
+    <div class="report-section">
+        <h5 class="section-title">
+            <i class="fas fa-calendar-alt"></i>
+            {% if lang == 'hi' %}मासिक रिपोर्ट{% else %}Monthly Report{% endif %}
+        </h5>
+
+        <div class="table-responsive">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>{% if lang == 'hi' %}महीना{% else %}Month{% endif %}</th>
+                        <th>{% if lang == 'hi' %}कुल स्कैन{% else %}Total Scans{% endif %}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for i in range(monthly_labels|length) %}
+                    <tr>
+                        <td>{{ monthly_labels[i] }}</td>
+                        <td>{{ monthly_values[i] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" class="empty-message">
+                            {% if lang == 'hi' %}मासिक डेटा उपलब्ध नहीं है
+                            {% else %}No monthly data available{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ADMIN TOP FARMERS -->
+    {% if admin_view %}
+    <div class="report-section">
+        <h5 class="section-title">
+            <i class="fas fa-users"></i>
+            {% if lang == 'hi' %}सबसे सक्रिय किसान{% else %}Most Active Farmers{% endif %}
+        </h5>
+
+        <div class="table-responsive">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>{% if lang == 'hi' %}किसान का नाम{% else %}Farmer Name{% endif %}</th>
+                        <th>{% if lang == 'hi' %}ईमेल{% else %}Email{% endif %}</th>
+                        <th>{% if lang == 'hi' %}कुल स्कैन{% else %}Total Scans{% endif %}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for farmer in top_farmers %}
+                    <tr>
+                        <td>{{ farmer['name'] or '-' }}</td>
+                        <td>{{ farmer['email'] or '-' }}</td>
+                        <td>{{ farmer['total_scans'] or 0 }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="empty-message">
+                            {% if lang == 'hi' %}किसान गतिविधि डेटा उपलब्ध नहीं है
+                            {% else %}No farmer activity data available{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- RECENT SCANS -->
+    <div class="report-section">
+        <h5 class="section-title">
+            <i class="fas fa-history"></i>
+            {% if lang == 'hi' %}हाल के स्कैन रिकॉर्ड{% else %}Recent Scan Records{% endif %}
+        </h5>
+
+        <div class="table-responsive">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>{% if lang == 'hi' %}फाइल का नाम{% else %}Filename{% endif %}</th>
+                        <th>{% if lang == 'hi' %}रोग की भविष्यवाणी{% else %}Prediction{% endif %}</th>
+                        <th>{% if lang == 'hi' %}विश्वास स्तर{% else %}Confidence{% endif %}</th>
+                        <th>{% if lang == 'hi' %}तारीख{% else %}Date{% endif %}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for scan in recent %}
+                    <tr>
+                        <td>{{ scan['filename'] if scan['filename'] is not none else '-' }}</td>
+
+                        <td>
+                            {{ scan['prediction']|replace('___', ' - ')|replace('_', ' ')
+                               if scan['prediction'] is not none else '-' }}
+                        </td>
+
+                        <td>
+                            <span class="confidence-tag">
+                                {{ (scan['confidence'] if scan['confidence'] is not none else 0)|float|round(1) }}%
+                            </span>
+                        </td>
+
+                        <td>{{ scan['created_at'] if scan['created_at'] is not none else '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="empty-message">
+                            {% if lang == 'hi' %}अभी कोई स्कैन रिकॉर्ड उपलब्ध नहीं है
+                            {% else %}No scan records available{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="report-footer">
+        <i class="fas fa-seedling text-success"></i>
+        <strong>CropCare AI</strong> |
+
+        {% if lang == 'hi' %}
+            बेहतर फसल देखभाल, स्वस्थ फसल
+        {% else %}
+            Smarter Crop Care, Healthier Harvests
+        {% endif %}
+
+        <br>
+
+        {% if lang == 'hi' %}
+            AI की भविष्यवाणियां निर्णय लेने में सहायता करती हैं।
+        {% else %}
+            AI predictions are decision support, not a substitute for expert diagnosis.
+        {% endif %}
+    </div>
+
+</div>
+</div>
+
+<!-- CHART DATA -->
+<script type="application/json" id="analyticsData">
+{{ {
+    'healthy_scans': healthy_scans,
+    'diseased_scans': diseased_scans,
+    'disease_labels': disease_labels,
+    'disease_values': disease_values,
+    'monthly_labels': monthly_labels,
+    'monthly_values': monthly_values,
+    'daily_labels': daily_labels,
+    'daily_values': daily_values,
+    'crop_labels': crop_labels,
+    'crop_values': crop_values,
+    'language': lang
+}|tojson }}
+</script>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const element = document.getElementById("analyticsData");
+    if (!element) return;
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js could not be loaded.");
+        return;
+    }
+
+    let data;
+
+    try {
+        data = JSON.parse(element.textContent);
+    } catch (error) {
+        console.error("Analytics data parsing failed:", error);
+        return;
+    }
+
+    const lang = data.language || "en";
+
+    const healthyLabel = lang === "hi" ? "स्वस्थ" : "Healthy";
+    const diseasedLabel = lang === "hi" ? "रोगग्रस्त" : "Diseased";
+    const scansLabel = lang === "hi" ? "कुल स्कैन" : "Total Scans";
+
+    const healthy = Number(data.healthy_scans) || 0;
+    const diseased = Number(data.diseased_scans) || 0;
+
+    const diseaseLabels = Array.isArray(data.disease_labels)
+        ? data.disease_labels : [];
+
+    const diseaseValues = Array.isArray(data.disease_values)
+        ? data.disease_values.map(Number) : [];
+
+    const monthlyLabels = Array.isArray(data.monthly_labels)
+        ? data.monthly_labels : [];
+
+    const monthlyValues = Array.isArray(data.monthly_values)
+        ? data.monthly_values.map(Number) : [];
+
+    const dailyLabels = Array.isArray(data.daily_labels)
+        ? data.daily_labels : [];
+
+    const dailyValues = Array.isArray(data.daily_values)
+        ? data.daily_values.map(Number) : [];
+
+    const cropLabels = Array.isArray(data.crop_labels)
+        ? data.crop_labels : [];
+
+    const cropValues = Array.isArray(data.crop_values)
+        ? data.crop_values.map(Number) : [];
+
+    const colors = [
+        "#176b45", "#2876b9", "#d69a26", "#d9534f",
+        "#8054c7", "#ed8137", "#22a69a", "#596bd1",
+        "#17a2b8", "#87939b"
+    ];
+
+    const legendOptions = {
+        position: "bottom",
+        labels: {
+            padding: 18,
+            usePointStyle: true
+        }
+    };
+
+    // HEALTH CHART
+    const healthCanvas = document.getElementById("healthChart");
+
+    if (healthCanvas) {
+        new Chart(healthCanvas, {
+            type: "doughnut",
+            data: {
+                labels: [healthyLabel, diseasedLabel],
+                datasets: [{
+                    data: [healthy, diseased],
+                    backgroundColor: ["#21965a", "#d9534f"],
+                    borderColor: "#ffffff",
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "65%",
+                plugins: {
+                    legend: legendOptions
+                }
+            }
+        });
+    }
+
+    // DISEASE CHART
+    const diseaseCanvas = document.getElementById("diseaseChart");
+
+    if (diseaseCanvas) {
+        new Chart(diseaseCanvas, {
+            type: "doughnut",
+            data: {
+                labels: diseaseLabels,
+                datasets: [{
+                    data: diseaseValues,
+                    backgroundColor: colors,
+                    borderColor: "#ffffff",
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "58%",
+                plugins: {
+                    legend: legendOptions
+                }
+            }
+        });
+    }
+
+    // DAILY TREND CHART
+    const dailyCanvas = document.getElementById("dailyChart");
+
+    if (dailyCanvas) {
+        new Chart(dailyCanvas, {
+            type: "line",
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    label: scansLabel,
+                    data: dailyValues,
+                    borderColor: "#176b45",
+                    backgroundColor: "rgba(23,107,69,0.12)",
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    // MONTHLY CHART
+    const monthlyCanvas = document.getElementById("monthlyChart");
+
+    if (monthlyCanvas) {
+        new Chart(monthlyCanvas, {
+            type: "bar",
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: scansLabel,
+                    data: monthlyValues,
+                    backgroundColor: "#2876b9",
+                    borderRadius: 5,
+                    maxBarThickness: 55
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    // CROP-WISE CHART
+    const cropCanvas = document.getElementById("cropChart");
+
+    if (cropCanvas) {
+        new Chart(cropCanvas, {
+            type: "bar",
+            data: {
+                labels: cropLabels,
+                datasets: [{
+                    label: scansLabel,
+                    data: cropValues,
+                    backgroundColor: colors,
+                    borderRadius: 5,
+                    maxBarThickness: 55
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

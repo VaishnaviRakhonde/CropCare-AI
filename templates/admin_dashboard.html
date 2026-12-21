@@ -1,0 +1,408 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}
+{{ t.get('admin_dashboard', 'Admin Dashboard') }} | CropCare AI
+{% endblock %}
+
+{% block content %}
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    .admin-page {
+        min-height: 100vh;
+        background: #f4f8f4;
+        padding: 25px 5%;
+    }
+
+    .admin-header {
+        background: #1b5e20;
+        color: white;
+        padding: 20px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .admin-header h2 {
+        margin: 0;
+    }
+
+    .admin-header a {
+        color: white;
+        text-decoration: none;
+        margin-left: 15px;
+    }
+
+    .admin-header a:hover {
+        text-decoration: underline;
+    }
+
+    .admin-heading {
+        margin-bottom: 25px;
+    }
+
+    .admin-heading h1 {
+        color: #1b5e20;
+        margin-bottom: 10px;
+    }
+
+    .admin-heading p {
+        color: #666;
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 18px;
+        margin-bottom: 35px;
+    }
+
+    .card {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px #0001;
+    }
+
+    .card h3 {
+        color: #388e3c;
+        margin-top: 0;
+        font-size: 16px;
+    }
+
+    .number {
+        font-size: 28px;
+        font-weight: bold;
+        color: #1b5e20;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px #0001;
+    }
+
+    table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    th, td {
+        padding: 14px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+    }
+
+    th {
+        background: #e8f5e9;
+        color: #1b5e20;
+    }
+
+    tr:hover {
+        background: #f9fff9;
+    }
+
+    .prediction {
+        font-weight: bold;
+        color: #2e7d32;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 20px;
+        color: #777;
+    }
+
+    .section-title {
+        color: #1b5e20;
+        margin: 25px 0 15px;
+    }
+
+    /* ANALYTICS MODULE */
+
+    .analytics-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: 0 3px 12px #0001;
+        border-left: 5px solid #198754;
+    }
+
+    .analytics-card h2 {
+        color: #1b5e20;
+        margin-top: 0;
+    }
+
+    .analytics-card p {
+        color: #666;
+        line-height: 1.6;
+    }
+
+    .analytics-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 15px;
+    }
+
+    .analytics-btn {
+        display: inline-block;
+        background: #198754;
+        color: white;
+        text-decoration: none;
+        padding: 12px 20px;
+        border-radius: 7px;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .analytics-btn:hover {
+        background: #146c43;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .pdf-btn {
+        background: #c62828;
+    }
+
+    .pdf-btn:hover {
+        background: #a51d1d;
+    }
+
+    @media (max-width: 600px) {
+        .admin-page {
+            padding: 15px 3%;
+        }
+
+        .admin-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .admin-header a {
+            margin-left: 0;
+            margin-right: 12px;
+        }
+
+        .cards {
+            grid-template-columns: 1fr;
+        }
+
+        .analytics-actions {
+            flex-direction: column;
+        }
+
+        .analytics-btn {
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="admin-page">
+
+    <!-- ADMIN HEADER -->
+
+    <header class="admin-header">
+
+        <h2>🌱 CropCare AI Admin</h2>
+
+        <nav>
+            <a href="{{ url_for('admin_dashboard') }}">
+                {{ t.get('dashboard', 'Dashboard') }}
+            </a>
+
+            <a href="{{ url_for('admin_farmers') }}">
+                {{ t.get('farmers', 'Farmers') }}
+            </a>
+
+            <a href="{{ url_for('admin_logout') }}">
+                {{ t.get('logout', 'Logout') }}
+            </a>
+        </nav>
+
+    </header>
+
+    <!-- PAGE HEADING -->
+
+    <section class="admin-heading">
+
+        <h1>
+            {{ t.get('admin_dashboard', 'Admin Dashboard') }}
+        </h1>
+
+        <p>
+            {{ t.get('admin_welcome', 'Welcome to the CropCare AI administration panel.') }}
+        </p>
+
+    </section>
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>{{ t.get('total_farmers', 'Total Farmers') }}</h3>
+            <div class="number">{{ total_farmers }}</div>
+        </div>
+
+        <div class="card">
+            <h3>{{ t.get('active_farmers', 'Active Farmers') }}</h3>
+            <div class="number">{{ active_farmers }}</div>
+        </div>
+
+        <div class="card">
+            <h3>{{ t.get('total_scans', 'Total Scans') }}</h3>
+            <div class="number">{{ total_scans }}</div>
+        </div>
+
+        <div class="card">
+            <h3>{{ t.get('healthy_results', 'Healthy Results') }}</h3>
+            <div class="number">{{ total_healthy }}</div>
+        </div>
+
+        <div class="card">
+            <h3>{{ t.get('disease_results', 'Disease Results') }}</h3>
+            <div class="number">{{ total_diseased }}</div>
+        </div>
+
+    </section>
+
+    <!-- ADMIN ANALYTICS MODULE -->
+
+    <section class="analytics-card">
+
+        <h2>
+            {% if session.get('language', 'en') == 'hi' %}
+                📊 एनालिटिक्स डैशबोर्ड
+            {% else %}
+                📊 Analytics Dashboard
+            {% endif %}
+        </h2>
+
+        <p>
+            {% if session.get('language', 'en') == 'hi' %}
+                सभी किसानों के स्कैन, स्वस्थ फसलों के परिणाम,
+                रोगों का वितरण और मासिक गतिविधियों की रिपोर्ट देखें।
+            {% else %}
+                View overall farmer scans, healthy crop results,
+                disease distribution, and monthly detection activity.
+            {% endif %}
+        </p>
+
+        <div class="analytics-actions">
+
+            <!-- VIEW ANALYTICS -->
+
+            <a href="{{ url_for('admin_analytics') }}"
+               class="analytics-btn">
+
+                {% if session.get('language', 'en') == 'hi' %}
+                    📊 एनालिटिक्स रिपोर्ट देखें
+                {% else %}
+                    📊 View Analytics Report
+                {% endif %}
+
+            </a>
+
+            <!-- DOWNLOAD ADMIN PDF -->
+
+            <a href="{{ url_for('admin_download_analytics') }}"
+               class="analytics-btn pdf-btn">
+
+                {% if session.get('language', 'en') == 'hi' %}
+                    📄 एडमिन PDF रिपोर्ट डाउनलोड करें
+                {% else %}
+                    📄 Download Admin PDF Report
+                {% endif %}
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- RECENT CROP SCANS -->
+
+    <h2 class="section-title">
+        {{ t.get('recent_scans', 'Recent Crop Scans') }}
+    </h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>{{ t.get('farmer', 'Farmer') }}</th>
+                    <th>{{ t.get('image', 'Image') }}</th>
+                    <th>{{ t.get('prediction', 'Prediction') }}</th>
+                    <th>{{ t.get('confidence', 'Confidence') }}</th>
+                    <th>{{ t.get('date', 'Date') }}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for scan in recent_scans %}
+
+                <tr>
+
+                    <td>
+                        {{ scan.farmer_name or t.get('unknown_farmer', 'Unknown Farmer') }}
+                    </td>
+
+                    <td>
+                        {{ scan.filename or t.get('not_available', 'Not Available') }}
+                    </td>
+
+                    <td class="prediction">
+                        {{ scan.prediction or t.get('not_available', 'Not Available') }}
+                    </td>
+
+                    <td>
+                        {% if scan.confidence is not none %}
+                            {{ "%.2f"|format(scan.confidence) }}%
+                        {% else %}
+                            {{ t.get('not_available', 'N/A') }}
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ scan.created_at or t.get('not_available', 'Not Available') }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="empty">
+                        {{ t.get('no_scans', 'No crop scans available yet.') }}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
+```

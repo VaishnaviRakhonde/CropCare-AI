@@ -1,0 +1,425 @@
+
+{% extends "base.html" %}
+
+{% block title %}CropCare AI | Weather Forecast{% endblock %}
+
+{% block content %}
+
+<style>
+.weather-page {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 25px;
+}
+
+.weather-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.weather-header h1 {
+    font-size: 34px;
+    font-weight: 700;
+    color: #6978CC;
+    margin-bottom: 10px;
+}
+
+.weather-header p {
+    color: #777;
+    font-size: 15px;
+}
+
+.weather-search {
+    display: flex;
+    max-width: 650px;
+    margin: 25px auto 35px;
+    gap: 12px;
+}
+
+.weather-search input {
+    flex: 1;
+    padding: 15px 18px;
+    border: 1px solid #d5d9e8;
+    border-radius: 12px;
+    outline: none;
+    font-size: 15px;
+    background: white;
+    color: #333;
+}
+
+.weather-search input:focus {
+    border-color: #6978CC;
+    box-shadow: 0 0 0 3px rgba(105,120,204,0.12);
+}
+
+.weather-search button {
+    background: #6978CC;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.weather-search button:hover {
+    background: #5364b5;
+    transform: translateY(-2px);
+}
+
+.weather-card {
+    max-width: 750px;
+    margin: auto;
+    padding: 35px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #eef1ff, #f8f9ff);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+    text-align: center;
+}
+
+.weather-location {
+    font-size: 25px;
+    font-weight: 700;
+    color: #30395f;
+}
+
+.weather-icon {
+    font-size: 65px;
+    margin: 15px 0;
+}
+
+.weather-temperature {
+    font-size: 55px;
+    font-weight: 800;
+    color: #6978CC;
+    margin: 10px 0;
+}
+
+.weather-condition {
+    font-size: 19px;
+    color: #555;
+    text-transform: capitalize;
+}
+
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-top: 30px;
+}
+
+.weather-detail {
+    padding: 22px;
+    border-radius: 15px;
+    background: white;
+    border: 1px solid #e8eaf5;
+    transition: 0.3s;
+}
+
+.weather-detail:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+}
+
+.weather-detail .detail-icon {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.weather-detail h3 {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.weather-detail p {
+    color: #30395f;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.weather-advisory {
+    max-width: 750px;
+    margin: 25px auto 0;
+    padding: 22px;
+    background: #f0f5ff;
+    border-left: 5px solid #6978CC;
+    border-radius: 12px;
+}
+
+.weather-advisory h3 {
+    color: #5364b5;
+    margin-bottom: 10px;
+}
+
+.weather-advisory p {
+    color: #555;
+    line-height: 1.7;
+}
+
+.weather-error {
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 15px;
+    background: #fff0f0;
+    border: 1px solid #ffcaca;
+    border-radius: 10px;
+    color: #c62828;
+    text-align: center;
+}
+
+.weather-empty {
+    max-width: 650px;
+    margin: auto;
+    padding: 35px;
+    text-align: center;
+    background: #f7f8ff;
+    border-radius: 18px;
+    color: #777;
+}
+
+.weather-empty .empty-icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+@media(max-width: 600px) {
+
+    .weather-page {
+        padding: 15px;
+    }
+
+    .weather-header h1 {
+        font-size: 27px;
+    }
+
+    .weather-search {
+        flex-direction: column;
+    }
+
+    .weather-search button {
+        width: 100%;
+    }
+
+    .weather-card {
+        padding: 22px 15px;
+    }
+
+    .weather-temperature {
+        font-size: 43px;
+    }
+
+    .weather-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+
+<div class="weather-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="weather-header">
+
+        <h1>🌤 Weather Forecast</h1>
+
+        <p>
+            Monitor weather conditions and make smarter
+            farming decisions with CropCare AI.
+        </p>
+
+    </div>
+
+
+    <!-- CITY SEARCH -->
+
+    <form method="POST"
+          action="{{ url_for('weather') }}"
+          class="weather-search">
+
+        <input
+            type="text"
+            name="city"
+            placeholder="Enter city name (e.g. Nagpur)"
+            value="{{ city }}"
+            required
+        >
+
+        <button type="submit">
+            🔍 Check Weather
+        </button>
+
+    </form>
+
+
+    <!-- WEATHER ERROR -->
+
+    {% if weather_data and weather_data.error %}
+
+        <div class="weather-error">
+
+            ⚠️ {{ weather_data.error }}
+
+        </div>
+
+
+    <!-- WEATHER INFORMATION -->
+
+    {% elif weather_data %}
+
+        <div class="weather-card">
+
+            <div class="weather-location">
+
+                📍 {{ weather_data.city }}
+
+            </div>
+
+
+            <div class="weather-icon">
+
+                {% set condition = weather_data.weather | lower %}
+
+                {% if 'rain' in condition %}
+                    🌧️
+                {% elif 'cloud' in condition %}
+                    ☁️
+                {% elif 'clear' in condition %}
+                    ☀️
+                {% elif 'thunder' in condition %}
+                    ⛈️
+                {% elif 'snow' in condition %}
+                    ❄️
+                {% elif 'mist' in condition or 'haze' in condition or 'fog' in condition %}
+                    🌫️
+                {% else %}
+                    🌤️
+                {% endif %}
+
+            </div>
+
+
+            <div class="weather-temperature">
+
+                {{ weather_data.temperature }}°C
+
+            </div>
+
+
+            <div class="weather-condition">
+
+                {{ weather_data.weather | title }}
+
+            </div>
+
+
+            <!-- WEATHER DETAILS -->
+
+            <div class="weather-grid">
+
+                <div class="weather-detail">
+
+                    <div class="detail-icon">💧</div>
+
+                    <h3>Humidity</h3>
+
+                    <p>
+                        {{ weather_data.humidity }}%
+                    </p>
+
+                </div>
+
+
+                <div class="weather-detail">
+
+                    <div class="detail-icon">🌬️</div>
+
+                    <h3>Wind Speed</h3>
+
+                    <p>
+                        {{ weather_data.wind_speed }} m/s
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FARMING ADVISORY -->
+
+        <div class="weather-advisory">
+
+            <h3>🌱 Farming Weather Advisory</h3>
+
+            <p>
+                {% set condition = weather_data.weather | lower %}
+
+                {% if 'rain' in condition %}
+
+                    Rainy weather detected. Check field drainage
+                    and avoid unnecessary irrigation.
+
+                {% elif 'clear' in condition %}
+
+                    Clear weather conditions. Monitor soil moisture
+                    and plan suitable field activities.
+
+                {% elif 'cloud' in condition %}
+
+                    Cloudy conditions detected. Monitor crop health
+                    and check soil moisture before watering.
+
+                {% elif 'haze' in condition or 'mist' in condition or 'fog' in condition %}
+
+                    Reduced visibility conditions detected.
+                    Monitor local weather and inspect crop conditions.
+
+                {% elif 'thunder' in condition %}
+
+                    Thunderstorm conditions detected.
+                    Avoid outdoor field activities during lightning.
+
+                {% else %}
+
+                    Monitor your crop and soil conditions.
+                    Plan irrigation and farming activities according
+                    to local weather conditions.
+
+                {% endif %}
+            </p>
+
+            <small>
+                Note: These are general suggestions based on current
+                weather conditions, not crop-specific recommendations.
+            </small>
+
+        </div>
+
+
+    {% else %}
+
+
+        <!-- INITIAL EMPTY STATE -->
+
+        <div class="weather-empty">
+
+            <div class="empty-icon">🌦️</div>
+
+            <h2>Check Your Local Weather</h2>
+
+            <p>
+                Enter your city name above to view current
+                weather information and farming suggestions.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

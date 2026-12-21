@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Farmers | CropCare AI</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f8f4;
+        }
+
+        header {
+            background: #1b5e20;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin: 0 5px;
+        }
+
+        header a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            padding: 25px 5%;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        button {
+            padding: 8px 13px;
+            border: 0;
+            border-radius: 5px;
+            background: #2e7d32;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        button.deactivate {
+            background: #c62828;
+        }
+
+        .message {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .status-active {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            color: #c62828;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .container {
+                padding: 20px 3%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌱 CropCare AI Admin</h2>
+
+    <nav>
+        <a href="{{ url_for('admin_dashboard') }}">Dashboard</a> |
+        <a href="{{ url_for('admin_farmers') }}">Farmers</a> |
+        <a href="{{ url_for('admin_logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h2>Manage Registered Farmers</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Registered Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for farmer in farmers %}
+
+                <tr>
+                    <td>{{ farmer.id }}</td>
+
+                    <td>{{ farmer.name }}</td>
+
+                    <td>{{ farmer.email }}</td>
+
+                    <td>{{ farmer.created_at }}</td>
+
+                    <td>
+                        {% if farmer.is_active %}
+                            <span class="status-active">Active</span>
+                        {% else %}
+                            <span class="status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('toggle_farmer', farmer_id=farmer.id) }}">
+
+                            {% if farmer.is_active %}
+                                <button class="deactivate" type="submit">
+                                    Deactivate
+                                </button>
+                            {% else %}
+                                <button type="submit">
+                                    Activate
+                                </button>
+                            {% endif %}
+
+                        </form>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No farmers registered yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+</body>
+</html>

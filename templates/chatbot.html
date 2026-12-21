@@ -1,0 +1,237 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+CropCare AI | Farmer Chatbot
+{% endblock %}
+
+{% block content %}
+
+<style>
+.chatbot-container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.chatbot-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.chatbot-header h1 {
+    color: #21834a;
+    margin-bottom: 8px;
+}
+
+.chatbot-header p {
+    color: #777;
+}
+
+.chat-window {
+    background: #ffffff;
+    border: 1px solid #e1e8e2;
+    border-radius: 16px;
+    padding: 20px;
+    height: 440px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.chat-message {
+    max-width: 80%;
+    padding: 13px 17px;
+    border-radius: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.user-message {
+    align-self: flex-end;
+    background: #21834a;
+    color: white;
+    border-bottom-right-radius: 3px;
+}
+
+.bot-message {
+    align-self: flex-start;
+    background: #eef6ef;
+    color: #243b2b;
+    border-bottom-left-radius: 3px;
+}
+
+.chat-label {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    opacity: 0.8;
+}
+
+.chat-input-area {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.chat-input-area textarea {
+    flex: 1;
+    resize: none;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 15px;
+    min-height: 55px;
+}
+
+.send-button {
+    background: #21834a;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.send-button:hover {
+    background: #176b39;
+}
+
+.send-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.clear-chat {
+    margin-top: 12px;
+    background: #f1f1f1;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+.chat-status {
+    color: #777;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+@media(max-width: 600px) {
+    .chatbot-container {
+        padding: 10px;
+    }
+
+    .chat-window {
+        height: 400px;
+    }
+
+    .chat-message {
+        max-width: 92%;
+    }
+
+    .chat-input-area {
+        flex-direction: column;
+    }
+
+    .send-button {
+        width: 100%;
+    }
+}
+</style>
+
+<section class="chatbot-container">
+
+    <div class="chatbot-header">
+
+        <h1>
+            {% if current_language == 'hi' %}
+                🌱 किसान AI चैटबॉट
+            {% else %}
+                🌱 AI Farmer Chatbot
+            {% endif %}
+        </h1>
+
+        <p>
+            {% if current_language == 'hi' %}
+                खेती और फसल से जुड़े सवाल पूछें।
+            {% else %}
+                Ask questions about farming and crop care.
+            {% endif %}
+        </p>
+
+    </div>
+
+    <div
+        id="chatWindow"
+        class="chat-window"
+        aria-live="polite"
+        data-user-label="{{ 'आप' if current_language == 'hi' else 'You' }}"
+        data-bot-label="CropCare AI"
+        data-welcome="{{ 'नमस्ते! मैं CropCare AI सहायक हूँ। खेती से जुड़ा अपना सवाल पूछें।' if current_language == 'hi' else 'Hello! I am your CropCare AI assistant. Ask me anything about farming.' }}"
+        data-error="{{ 'उत्तर प्राप्त नहीं हुआ। कृपया दोबारा प्रयास करें।' if current_language == 'hi' else 'Unable to get an answer. Please try again.' }}"
+        data-typing="{{ 'उत्तर तैयार किया जा रहा है...' if current_language == 'hi' else 'Preparing an answer...' }}"
+        data-placeholder="{{ 'अपना सवाल यहाँ लिखें...' if current_language == 'hi' else 'Type your question here...' }}"
+        data-send="{{ 'भेजें' if current_language == 'hi' else 'Send' }}"
+        data-clear="{{ 'क्या आप चैट इतिहास हटाना चाहते हैं?' if current_language == 'hi' else 'Are you sure you want to clear chat history?' }}"
+    >
+
+        {% for item in chat_history %}
+
+            <div class="chat-message {{ 'user-message' if item['role'] == 'user' else 'bot-message' }}">
+
+                <div class="chat-label">
+                    {{ 'आप' if item['role'] == 'user' and current_language == 'hi'
+                       else 'You' if item['role'] == 'user'
+                       else 'CropCare AI' }}
+                </div>
+
+                {{ item['message'] }}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <form id="chatForm" class="chat-input-area">
+
+        <textarea
+            id="messageInput"
+            maxlength="2000"
+            placeholder="{{ 'अपना सवाल यहाँ लिखें...' if current_language == 'hi' else 'Type your question here...' }}"
+            required
+        ></textarea>
+
+        <button
+            type="submit"
+            id="sendButton"
+            class="send-button"
+        >
+            {{ 'भेजें' if current_language == 'hi' else 'Send' }}
+        </button>
+
+    </form>
+
+    <div
+        id="chatStatus"
+        class="chat-status"
+        role="status"
+    ></div>
+
+    <button
+        type="button"
+        id="clearChatButton"
+        class="clear-chat"
+    >
+        {{ 'चैट इतिहास हटाएँ' if current_language == 'hi' else 'Clear Chat History' }}
+    </button>
+
+</section>
+
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+
+{% endblock %}

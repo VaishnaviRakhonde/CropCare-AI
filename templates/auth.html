@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+{{ t.get('create_account', 'Create account') if mode == 'register' else t.get('login', 'Login') }} | CropCare AI
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-wrap">
+
+    <div class="auth-aside">
+
+        <div class="eyebrow">
+            {{ t.get('welcome_cropcare', 'WELCOME TO CROPCARE') }}
+        </div>
+
+        <h1>
+            {{ t.get('auth_heading_1', 'Grow knowledge.') }}<br>
+            <em>{{ t.get('auth_heading_2', 'Protect every leaf.') }}</em>
+        </h1>
+
+        <p>
+            {{ t.get('auth_description', 'Your digital companion for understanding crop health.') }}
+        </p>
+
+        <div class="auth-plant">🌿</div>
+
+    </div>
+
+    <form class="auth-card" method="post">
+
+        <div class="eyebrow">
+
+            {% if mode == 'register' %}
+                {{ t.get('join_community', 'JOIN THE COMMUNITY') }}
+            {% else %}
+                {{ t.get('welcome_back', 'WELCOME BACK') }}
+            {% endif %}
+
+        </div>
+
+        <h2>
+
+            {% if mode == 'register' %}
+                {{ t.get('create_account_heading', 'Create your account') }}
+            {% else %}
+                {{ t.get('sign_in_heading', 'Sign in to CropCare') }}
+            {% endif %}
+
+        </h2>
+
+        <p class="muted">
+
+            {% if mode == 'register' %}
+                {{ t.get('register_description', 'Start your crop health journey.') }}
+            {% else %}
+                {{ t.get('login_description', 'Continue caring for your crops.') }}
+            {% endif %}
+
+        </p>
+
+        {% if mode == 'register' %}
+
+        <label>
+
+            {{ t.get('full_name', 'Full name') }}
+
+            <input
+                name="name"
+                required
+                placeholder="{{ t.get('your_name', 'Your name') }}"
+            >
+
+        </label>
+
+        {% endif %}
+
+        <label>
+
+            {{ t.get('email_address', 'Email address') }}
+
+            <input
+                name="email"
+                type="email"
+                required
+                placeholder="{{ t.get('email_placeholder', 'you@example.com') }}"
+            >
+
+        </label>
+
+        <label>
+
+            {{ t.get('password', 'Password') }}
+
+            <input
+                name="password"
+                type="password"
+                minlength="8"
+                required
+                placeholder="{{ t.get('password_placeholder', 'At least 8 characters') }}"
+            >
+
+        </label>
+
+        <button class="btn primary full" type="submit">
+
+            {% if mode == 'register' %}
+                {{ t.get('create_account', 'Create account') }}
+            {% else %}
+                {{ t.get('login', 'Login') }}
+            {% endif %}
+
+            →
+
+        </button>
+
+        <p class="switch-auth">
+
+            {% if mode == 'register' %}
+
+                {{ t.get('already_registered', 'Already registered?') }}
+
+                <a href="{{ url_for('login') }}">
+                    {{ t.get('login', 'Login') }}
+                </a>
+
+            {% else %}
+
+                {{ t.get('new_to_cropcare', 'New to CropCare?') }}
+
+                <a href="{{ url_for('register') }}">
+                    {{ t.get('create_account', 'Create account') }}
+                </a>
+
+            {% endif %}
+
+        </p>
+
+    </form>
+
+</section>
+
+{% endblock %}
